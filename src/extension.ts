@@ -3,19 +3,21 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { showMarketplaceSearchForMarketplaceId, showDirectInstallForMarketplaceId } from './search-ui';
 
-type Gallery = { serviceUrl: string; itemUrl: string; cacheUrl?: string; [key: string]: unknown };
+type Gallery = { serviceUrl: string; itemUrl: string; cacheUrl?: string; controlUrl?: string, [key: string]: unknown };
 type MarketplaceId = 'openvsx' | 'ms' | 'cursor';
 
 // --- Known endpoints
 const OPENVSX: Gallery = {
   serviceUrl: 'https://open-vsx.org/vscode/gallery',
-  itemUrl: 'https://open-vsx.org/vscode/item'
+  itemUrl: 'https://open-vsx.org/vscode/item',
+  controlUrl: 'https://raw.githubusercontent.com/EclipseFdn/publish-extensions/refs/heads/master/extension-control/extensions.json'
 };
 
 const MS: Gallery = {
   serviceUrl: 'https://marketplace.visualstudio.com/_apis/public/gallery',
   itemUrl: 'https://marketplace.visualstudio.com/items',
-  cacheUrl: 'https://vscode.blob.core.windows.net/gallery/index'
+  cacheUrl: 'https://vscode.blob.core.windows.net/gallery/index',
+  controlUrl: 'https://main.vscode-cdn.net/extensions/marketplace.json'
 };
 
 const CURSOR: Gallery = {
@@ -185,7 +187,8 @@ function writeGallery(g: Gallery) {
     // Cursor may use galleryId to override serviceUrl, so we must delete it
     const newGallery: any = {
       serviceUrl: g.serviceUrl,
-      itemUrl: g.itemUrl
+      itemUrl: g.itemUrl,
+      controlUrl: g.controlUrl,
     };
     if (g.cacheUrl) {
       newGallery.cacheUrl = g.cacheUrl;
